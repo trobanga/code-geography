@@ -115,15 +115,19 @@ Change the version with the Edit tool in both places:
   archive in the example. Find them with `rg -n 'v[0-9]+\.[0-9]+\.[0-9]+' README.md`.
   Do not change a version that names when a behavior started ("from v0.1.1").
 
-Then update the lock file and confirm that only the 8 workspace crates changed:
+Then update the lock file and confirm that it changed only the version lines of the
+workspace crates:
 
 ```bash
 cargo update --workspace --offline
 git diff --stat
+cargo metadata --no-deps --format-version 1 | jq '.packages | length'
+git diff Cargo.lock | rg -c '^\+version = "<version>"'
 ```
 
 `git diff --stat` must show `Cargo.toml`, `Cargo.lock`, `web/package.json` and
-`README.md`, and `Cargo.lock` only the version lines of the `cg*` crates. Then commit:
+`README.md`. The two numbers must be equal: one changed version line in `Cargo.lock`
+for each workspace crate, and no other line. Then commit:
 
 ```bash
 git add Cargo.toml Cargo.lock web/package.json README.md
@@ -209,4 +213,17 @@ Give the user:
   necessary, for example),
 - each item a gate showed but did not fail on,
 - the URL of the release and the names of its two archives, and whether the page
-  serves the new build, or the failed step and its log.
+  serves the new build, or the failed step and its log,
+- each change you made to this skill (see below).
+
+## Keep this skill current
+
+Do not write facts into this skill that a command can find out (counts of crates,
+lists of files, versions of tools). Write the command.
+
+If a step does not agree with the repository (a command fails for a reason other than
+a red gate, a check expects a result that is now wrong, a file moved), do the step as
+the repository requires it. Then correct this file in the same session, so that the
+step is correct for the next release. Keep the correction out of the bump commit:
+commit it after the push, as its own commit. If you cannot write to this file, tell
+the user the exact change.
