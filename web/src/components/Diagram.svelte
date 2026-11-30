@@ -73,7 +73,7 @@
   let t = $state<Transform>({ x: 0, y: 0, k: 1 });
   let hover = $state<{ edge: ViewEdge; x: number; y: number } | null>(null);
 
-  /** Room at each edge after a fit: the controls and the legend that lie on the diagram stay clear of it. */
+  /** Room at each edge after a fit or a reveal: the controls and the legend that lie on the diagram stay clear of the diagram, or of the box. */
   const FIT_MARGIN = 52;
 
   export function fit() {
@@ -83,7 +83,7 @@
   /** Pans, and zooms out if needed, so that the box of `id` is in view; no change when it is. */
   export function reveal(id: string) {
     const box = boxOf(id);
-    if (box) t = revealBox(box, { width: vw, height: vh }, t, 16);
+    if (box) t = revealBox(box, { width: vw, height: vh }, t, FIT_MARGIN);
   }
 
   /** The box of a node in world coordinates; null without such a box or before the viewport has a size. */
@@ -110,7 +110,7 @@
         top = now;
       }
       const box = boxOf(selected[selected.length - 1]);
-      if (box) t = keepInView(box, viewport, t, 16);
+      if (box) t = keepInView(box, viewport, t, FIT_MARGIN);
     });
   });
   const containers = $derived(placed.nodes.filter((n) => n.container).sort((a, b) => a.depth - b.depth));

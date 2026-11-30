@@ -47,7 +47,7 @@
   <button
     class="btn {depth.ask !== null ? 'is-ask' : 'is-icon'}"
     title={depth.ask !== null ? `click again to show ${depth.ask} boxes, Escape to cancel` : 'one layer more (+)'}
-    aria-label="one layer more"
+    aria-label={depth.ask === null ? 'one layer more' : undefined}
     disabled={!depth.canDeeper}
     onclick={depth.ondeeper}>{depth.ask !== null ? `+ ${depth.ask.toLocaleString('en')} boxes?` : '+'}</button
   >

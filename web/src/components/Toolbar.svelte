@@ -45,7 +45,8 @@
       <path d="M11 15v10h5" fill="none" stroke="var(--accent)" stroke-width="2.5" />
       <path d="M15 21.5l4.5 3.5-4.5 3.5z" fill="var(--accent)" />
     </svg>
-    <span class="text-[14px] font-bold tracking-tight">code-geography</span>
+    <!-- The start screen has the name as its heading. -->
+    {#if open}<span class="text-[14px] font-bold tracking-tight">code-geography</span>{/if}
   </div>
   <div class="seg" role="group" aria-label="what the diagram shows">
     {#each ['graph', 'commit'] as const as s (s)}

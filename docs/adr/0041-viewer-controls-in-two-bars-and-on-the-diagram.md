@@ -21,7 +21,8 @@ error. The start screen was one paragraph of text.
   `reset positions` shows only after a box was moved. The legend also shows the marks of a change
   while an overlay is shown. A diagram lower than 520 px does not show the legend.
 - `fit` leaves 52 px free at each edge (before: 16 px), so that these controls do not cover a
-  diagram that was fitted.
+  diagram that was fitted. A `reveal` (box search, detail panel) and the move that keeps a box
+  in view use the same margin: the box that the developer asked for is never below a control.
 - The second bar shows only while a graph is shown. The start screen holds the `open` controls
   itself; the first bar does not repeat them there.
 - Two fonts. The controls are in Overpass. Names of the code base (boxes, ids, paths, shas,
@@ -42,9 +43,9 @@ error. The start screen was one paragraph of text.
 - An error message has a `dismiss` button.
 
 ## Consequences
-- The controls on the diagram cover a part of it. After a pan, a zoom, a focus or a `reveal`
-  (its margin is still 16 px), a box can lie below the depth controls or the legend. The
-  developer must move the diagram. The other choice is a third bar for the depth, which costs
+- The controls on the diagram cover a part of it. After a pan, a zoom, a focus or a new
+  layout without a fit, a box can lie below the depth controls or the legend. The developer
+  must move the diagram. The other choice is a third bar for the depth, which costs
   38 px of height at each width below about 1500 px. To change the choice, render
   `DepthControls` in the `lead` snippet of `EdgeBar`.
 - A fitted diagram is smaller: 104 px of each dimension stay free.

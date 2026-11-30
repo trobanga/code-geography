@@ -36,7 +36,7 @@
       : ''}</span
   >
   <span class="sep"></span>
-  <label class="check" title="Also show the boxes that the focus has a line to">
+  <label class="check" title="Also keep the nodes that are one edge away from the focus">
     <input type="checkbox" checked={focus.neighbors} onchange={(e) => onneighbors(e.currentTarget.checked)} />neighbors
   </label>
   <button class="btn" onclick={onclear}>show all</button>
