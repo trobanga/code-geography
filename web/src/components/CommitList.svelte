@@ -53,12 +53,12 @@
   }
 </script>
 
-<div class="border-b border-[var(--line)] bg-[var(--panel)] tabular-nums" data-commits>
-  <div class="flex items-baseline gap-3 px-3 pt-1">
+<div class="menu overflow-hidden tabular-nums" data-commits>
+  <div class="flex items-center gap-3 border-b border-[var(--line)] p-2">
     <input
       bind:this={field}
       bind:value={query}
-      class="min-w-0 flex-1 border border-[var(--line)] bg-transparent px-1 py-0.5 focus:border-[var(--muted)] focus:outline-none"
+      class="field min-w-0 flex-1"
       type="text"
       spellcheck="false"
       autocomplete="off"
@@ -70,25 +70,21 @@
       }}
     />
     {#if rows && query.trim() !== ''}
-      <span class="shrink-0 text-[var(--muted)]" data-commit-count>{found.length} of {rows.length}</span>
+      <span class="note shrink-0" data-commit-count>{found.length} of {rows.length}</span>
     {/if}
   </div>
-  <div class="max-h-48 overflow-y-auto px-3 py-1">
+  <div class="max-h-[50vh] overflow-y-auto p-1">
     {#if status}
-      <div class="text-[var(--muted)]" data-commit-status>{status}</div>
+      <div class="note px-2 py-1" data-commit-status>{status}</div>
     {/if}
     {#if worktree && query.trim() === ''}
-      <button
-        class="flex w-full items-baseline gap-3 px-1 text-left hover:bg-[var(--line)] {worktree.current ? 'bg-[var(--line)] font-semibold' : ''}"
-        data-worktree
-        onclick={worktree.onpick}
-      >
+      <button class="row {worktree.current ? 'is-current' : ''}" data-worktree onclick={worktree.onpick}>
         <span class="min-w-0 flex-1 truncate">uncommitted changes</span>
-        <span class="shrink-0 text-[var(--muted)]">the working tree against HEAD</span>
+        <span class="note shrink-0 font-normal">the working tree against HEAD</span>
       </button>
     {/if}
     {#if rows}
-      <div class="text-[var(--muted)]">
+      <div class="note px-2 py-1">
         pick a commit to see its overlay against its first parent{#if hidden > 0}<span class="ml-2" data-hidden-commits>
             · {hidden} commit{hidden === 1 ? '' : 's'} of dependency updates by a bot not shown</span
           >{/if}
@@ -96,35 +92,34 @@
       <ul>
         {#each found as r (r.sha)}
           <li>
-            <button
-              class="flex w-full items-baseline gap-3 px-1 text-left hover:bg-[var(--line)] {r.current ? 'bg-[var(--line)] font-semibold' : ''}"
-              data-commit={r.sha}
-              title={r.sha}
-              onclick={() => onpick(r.sha)}
-            >
-              <code class="shrink-0">{r.short}</code>
+            <button class="row {r.current ? 'is-current' : ''}" data-commit={r.sha} title={r.sha} onclick={() => onpick(r.sha)}>
+              <code class="shrink-0 font-normal text-[var(--muted)]">{r.short}</code>
               <span class="min-w-0 flex-1 truncate">{r.title}</span>
-              <span class="shrink-0 text-[var(--muted)]">{r.author}</span>
-              <span class="shrink-0 text-[var(--muted)]">{r.day}</span>
+              <span class="note shrink-0 font-normal">{r.author}</span>
+              <span class="note w-[5.5rem] shrink-0 text-right font-normal">{r.day}</span>
             </button>
           </li>
         {/each}
       </ul>
       {#if range}
-        <button class="w-full px-1 text-left hover:bg-[var(--line)]" data-commit-range onclick={() => onrange?.(range.base, range.head)}>
-          open range <code>{range.base}..{range.head}</code>
-          <span class="text-[var(--muted)]">· the tree of the second against the tree of the first (Enter)</span>
+        <button class="row" data-commit-range onclick={() => onrange?.(range.base, range.head)}>
+          <span
+            >open range <code>{range.base}..{range.head}</code>
+            <span class="note">· the tree of the second against the tree of the first (Enter)</span></span
+          >
         </button>
       {:else if other}
-        <button class="w-full px-1 text-left hover:bg-[var(--line)]" data-commit-sha={other} onclick={() => onsha(other)}>
-          open commit <code>{other}</code>
-          <span class="text-[var(--muted)]">· not among the {rows.length} commits listed; {asks} (Enter)</span>
+        <button class="row" data-commit-sha={other} onclick={() => onsha(other)}>
+          <span
+            >open commit <code>{other}</code>
+            <span class="note">· not among the {rows.length} commits listed; {asks} (Enter)</span></span
+          >
         </button>
       {:else if found.length === 0 && rows.length > 0}
-        <div class="text-[var(--muted)]" data-no-commit>no match among the {rows.length} commits listed</div>
+        <div class="note px-2 py-1" data-no-commit>no match among the {rows.length} commits listed</div>
       {/if}
       {#if more}
-        <button class="mt-1 border border-[var(--line)] px-2 py-0.5 hover:border-[var(--muted)]" data-more-commits onclick={onmore}>load more commits</button>
+        <div class="p-1"><button class="btn" data-more-commits onclick={onmore}>load more commits</button></div>
       {/if}
     {/if}
   </div>

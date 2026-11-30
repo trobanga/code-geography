@@ -73,8 +73,11 @@
   let t = $state<Transform>({ x: 0, y: 0, k: 1 });
   let hover = $state<{ edge: ViewEdge; x: number; y: number } | null>(null);
 
+  /** Room at each edge after a fit: the controls and the legend that lie on the diagram stay clear of it. */
+  const FIT_MARGIN = 52;
+
   export function fit() {
-    if (vw > 0 && vh > 0) t = fitTransform(layout, { width: vw, height: vh }, 16);
+    if (vw > 0 && vh > 0) t = fitTransform(layout, { width: vw, height: vh }, FIT_MARGIN);
   }
 
   /** Pans, and zooms out if needed, so that the box of `id` is in view; no change when it is. */
@@ -419,7 +422,7 @@
   <svg
     class="block h-full w-full"
     role="presentation"
-    font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+    style="font-family: var(--font-mono)"
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
@@ -502,7 +505,7 @@
   {#if hover}
     {@const ve = hover.edge}
     <div
-      class="pointer-events-none absolute border border-[var(--line)] bg-[var(--panel)] px-2 py-1 text-[11px] whitespace-nowrap"
+      class="menu mono pointer-events-none absolute px-2 py-1 text-[11.5px] whitespace-nowrap"
       style="left: {hover.x + 12}px; top: {hover.y + 12}px"
     >
       <div>{nameOf(ve.from)} → {nameOf(ve.to)} <span class="text-[var(--muted)]">{ve.count}</span></div>

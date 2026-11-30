@@ -50,10 +50,14 @@
 </script>
 
 <div class="relative tabular-nums" data-box-search>
+  <svg viewBox="0 0 16 16" class="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" aria-hidden="true">
+    <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+  </svg>
   <input
     bind:this={field}
     bind:value={query}
-    class="w-40 border border-[var(--line)] bg-transparent px-1 py-0.5 focus:border-[var(--muted)] focus:outline-none"
+    class="field w-64 !pl-7"
     type="text"
     spellcheck="false"
     autocomplete="off"
@@ -71,20 +75,16 @@
     {onkeydown}
   />
   {#if open}
-    <div
-      bind:this={list}
-      class="absolute left-0 top-full z-30 mt-px max-h-80 w-[32rem] max-w-[90vw] overflow-y-auto border border-[var(--line)] bg-[var(--panel)] px-1 py-1"
-      data-box-list
-    >
+    <div bind:this={list} class="menu absolute top-full right-0 z-30 mt-1 max-h-96 w-[34rem] max-w-[90vw] overflow-y-auto p-1" data-box-list>
       {#if found.matches.length === 0}
-        <div class="text-[var(--muted)]" data-box-none>no box with that name</div>
+        <div class="note px-2 py-1" data-box-none>no box with that name</div>
       {:else}
         <!-- Focus stays in the field (mousedown keeps it there); the field names the active option. -->
         <ul id="box-list" role="listbox" aria-label="matching boxes">
           {#each found.matches as m, i (m.id)}
             <li
               id="box-opt-{i}"
-              class="flex w-full cursor-pointer items-baseline gap-2 px-1 hover:bg-[var(--line)] {i === active ? 'bg-[var(--line)]' : ''}"
+              class="row cursor-pointer {i === active ? 'is-active' : ''}"
               role="option"
               aria-selected={i === active}
               data-box={m.id}
@@ -95,17 +95,17 @@
                 pick(m.id);
               }}
             >
-              <span class="w-3 shrink-0 font-bold" style="color: {kindColor(m.kind)}">{KIND_LETTER[m.kind]}</span>
-              <span class="shrink-0">{m.name}</span>
-              <span class="min-w-0 flex-1 truncate text-[var(--muted)]">{m.path}</span>
+              <span class="kind" style="--k: {kindColor(m.kind)}">{KIND_LETTER[m.kind]}</span>
+              <span class="mono shrink-0 font-medium">{m.name}</span>
+              <span class="mono min-w-0 flex-1 truncate text-[var(--muted)]">{m.path}</span>
               {#if m.hidden}
-                <span class="shrink-0 border border-[var(--line)] px-1 text-[var(--muted)]" data-box-test>test</span>
+                <span class="shrink-0 rounded-sm border border-[var(--line-strong)] px-1 text-[11px] text-[var(--muted)]" data-box-test>test</span>
               {/if}
             </li>
           {/each}
         </ul>
         {#if found.total > found.matches.length}
-          <div class="px-1 text-[var(--muted)]" data-box-more>{found.total - found.matches.length} more, type more of the name</div>
+          <div class="note px-2 py-1" data-box-more>{found.total - found.matches.length} more, type more of the name</div>
         {/if}
       {/if}
     </div>

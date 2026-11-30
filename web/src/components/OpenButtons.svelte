@@ -9,6 +9,7 @@
     onrepo,
     auth,
     btn,
+    start = false,
   }: {
     onfile: (f: File) => void;
     /** A chosen directory, by the picker or by the input. */
@@ -17,6 +18,8 @@
     onrepo: (input: string) => void;
     auth: TokenField;
     btn: string;
+    /** The start screen: the open button is the main action, the fields are wider. */
+    start?: boolean;
   } = $props();
   let repoText = $state('');
   // T-4: bound to a password field only; emptied once handed over, never shown as text.
@@ -61,20 +64,20 @@
 <span class="relative" data-open-menu>
   <button
     type="button"
-    class="{btn} cursor-pointer"
+    class="{btn} caret {start ? 'is-primary' : ''} {menu ? 'is-open' : ''}"
     aria-haspopup="menu"
     aria-expanded={menu}
     title="Open a project directory, or a graph.json"
     onclick={() => (menu = !menu)}
   >
-    open ▾
+    open
   </button>
   {#if menu}
-    <div class="absolute left-0 top-full z-40 mt-1 flex w-max flex-col border border-[var(--line)] bg-[var(--bg)] shadow-lg" role="menu">
+    <div class="menu absolute left-0 top-full z-40 mt-1 flex w-64 flex-col p-1" role="menu">
       <button
         type="button"
         role="menuitem"
-        class="cursor-pointer px-2 py-1 text-left hover:bg-[var(--line)]"
+        class="row flex-col !items-start !gap-0"
         data-open-item="directory"
         title={picker
           ? 'Index a project in this browser. Not stored: a reload returns to graph.json.'
@@ -85,12 +88,13 @@
           else dirInput?.click();
         }}
       >
-        project directory
+        <span class="font-medium">project directory</span>
+        <span class="note">index its sources in this browser</span>
       </button>
       <button
         type="button"
         role="menuitem"
-        class="cursor-pointer px-2 py-1 text-left hover:bg-[var(--line)]"
+        class="row flex-col !items-start !gap-0"
         data-open-item="file"
         title="Open a graph.json made by cg index"
         onclick={() => {
@@ -98,7 +102,8 @@
           fileInput?.click();
         }}
       >
-        graph file
+        <span class="font-medium">graph file</span>
+        <span class="note">a graph.json made by cg index</span>
       </button>
     </div>
   {/if}
@@ -129,7 +134,7 @@
   }}
 />
 <form
-  class="flex items-center gap-1"
+  class="flex flex-wrap items-center gap-x-1.5 gap-y-1"
   data-open="repository"
   onsubmit={(e) => {
     e.preventDefault();
@@ -145,15 +150,15 @@
     placeholder="owner/repo or URL"
     aria-label="repository"
     title="A public GitHub repository: owner/repo, owner/repo@ref, or a github.com URL. A repository of a Forgejo host (also private, with a token): its URL, or host/owner/repo@ref. With @A..B, @A...B, or a URL of a commit, a compare or a pull request: the commit overlay. The files are fetched by this browser and indexed here."
-    class="w-44 border border-[var(--line)] bg-transparent px-1 py-0.5"
+    class="field mono {start ? 'w-72' : 'w-52'}"
     spellcheck="false"
   />
   {#if origin}
     {#if kept}
-      <span class="text-[var(--muted)]" data-token-kept>token for {host} ({kept === 'local' ? 'this device' : kept === 'session' ? 'this tab' : 'this page'})</span>
+      <span class="note" data-token-kept>token for {host} ({kept === 'local' ? 'this device' : kept === 'session' ? 'this tab' : 'this page'})</span>
       <button
         type="button"
-        class="{btn} cursor-pointer"
+        class={btn}
         title="Removes the token of {host} from this browser, and all cached files and trees of every host (a cached file does not know its host)"
         onclick={() => auth.forget(origin)}>forget token</button
       >
@@ -165,15 +170,15 @@
         placeholder="token for {host}"
         aria-label="access token for {host}"
         title="For a private repository: a Forgejo access token (Settings → Applications) with the scope read:repository only. Sent only to {origin}; kept for this tab unless you tick the box."
-        class="w-36 border border-[var(--line)] bg-transparent px-1 py-0.5"
+        class="field w-44"
         spellcheck="false"
         data-token
       />
-      <label class="flex items-center gap-1" title="Keep the token in the local storage of this browser after the tab closes"
+      <label class="check" title="Keep the token in the local storage of this browser after the tab closes"
         ><input type="checkbox" bind:checked={keep} />keep on this device</label
       >
-      <span class="text-[var(--muted)]">scope read:repository</span>
+      <span class="note">scope read:repository</span>
     {/if}
   {/if}
-  <button type="submit" class="{btn} cursor-pointer">open repository</button>
+  <button type="submit" class={btn}>open repository</button>
 </form>

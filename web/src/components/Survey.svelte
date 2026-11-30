@@ -3,7 +3,8 @@
    * The picture for a load in progress: a survey of unknown ground. Contour lines drift, a
    * sweep turns, and each box lights when the sweep goes across it; then its lines draw.
    */
-  let { label }: { label: string } = $props();
+  /** `label`: what is in progress; null for the picture alone, which then is decoration and no status. */
+  let { label }: { label: string | null } = $props();
 
   /** Period of the sweep in seconds. */
   const T = 3.6;
@@ -56,7 +57,7 @@
   const trail = Array.from({ length: 14 }, (_, k) => ({ a: -k * 2.6, o: 0.5 * (1 - k / 14) ** 2 }));
 </script>
 
-<div class="flex flex-col items-center gap-4" role="status" aria-live="polite" data-survey>
+<div class="flex flex-col items-center gap-4" role={label === null ? undefined : 'status'} aria-live={label === null ? undefined : 'polite'} data-survey>
   <svg viewBox="-100 -100 200 200" class="h-56 w-56" aria-hidden="true" style="--T: {T}s">
     <g fill="none" stroke="var(--line)" stroke-width="1">
       {#each contours as c}
@@ -87,7 +88,7 @@
     {/each}
     <circle r="2.2" fill="var(--accent)" />
   </svg>
-  <div class="text-[var(--muted)]" data-phase>{label}…</div>
+  {#if label !== null}<div class="text-[var(--muted)]" data-phase>{label}…</div>{/if}
 </div>
 
 <style>

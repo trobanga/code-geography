@@ -40,43 +40,38 @@
 </script>
 
 {#snippet direction(from: string, to: string, groups: LineGroup[])}
-  <div class="border-b border-[var(--line)] px-3 py-1 text-[var(--muted)]" data-source-direction>
-    <span class="text-[var(--fg)]">{nameOf(from)}</span> → <span class="text-[var(--fg)]">{nameOf(to)}</span>:
+  <div class="border-b border-[var(--line)] bg-[var(--panel)] px-3 py-1.5 text-[var(--muted)]" data-source-direction>
+    <span class="mono font-medium text-[var(--fg)]">{nameOf(from)}</span> → <span class="mono font-medium text-[var(--fg)]">{nameOf(to)}</span>:
     {lineSummary(groups)}
   </div>
   <SourceList {tree} rows={groups} {read} />
 {/snippet}
 
 {#if shown}
-  <section
-    class="flex min-h-0 shrink-0 flex-col border-t border-[var(--line)] bg-[var(--panel)] {tall ? 'h-2/5' : ''}"
-    data-source
-  >
-    <header class="flex items-baseline gap-2 border-b border-[var(--line)] px-3 py-1">
-      <span class="text-[var(--muted)]">source</span>
+  <section class="flex min-h-0 shrink-0 flex-col border-t border-[var(--line-strong)] bg-[var(--bg)] {tall ? 'h-2/5' : ''}" data-source>
+    <header class="flex min-h-[34px] items-baseline gap-2 border-b border-[var(--line)] bg-[var(--panel)] px-3 py-1">
+      <span class="cap">source</span>
       {#if shown.kind === 'code'}
         {@const n = tree.byId.get(shown.node)!}
-        <span class="font-bold" style="color: {kindColor(n.kind)}">{n.kind}</span>
-        <span class="min-w-0 truncate" title={n.id}
-          ><span class="text-[var(--muted)]">{qualifier(tree, n.id)}</span>{nameOf(n.id)}</span
+        <span class="font-semibold" style="color: {kindColor(n.kind)}">{n.kind}</span>
+        <span class="mono min-w-0 truncate font-medium" title={n.id}
+          ><span class="font-normal text-[var(--muted)]">{qualifier(tree, n.id)}</span>{nameOf(n.id)}</span
         >
       {:else if shown.kind === 'list'}
-        <span class="min-w-0 truncate">{counted(shown.rows.length, 'declaration')} of {nameOf(shown.of)}</span>
+        <span class="min-w-0 truncate">{counted(shown.rows.length, 'declaration')} of <span class="mono font-medium">{nameOf(shown.of)}</span></span>
       {:else if pair}
         <span class="min-w-0 truncate"
           >{pair.there.length + pair.back.length === 0 ? 'no line between' : 'the line between'}
-          {nameOf(shown.a)} and {nameOf(shown.b)}</span
+          <span class="mono font-medium">{nameOf(shown.a)}</span> and <span class="mono font-medium">{nameOf(shown.b)}</span></span
         >
       {/if}
       {#if read === null}
-        <span class="text-[var(--muted)]" data-source-missing
+        <span class="note min-w-0 truncate" title="Only a repository from a forge or a local directory has the texts" data-source-missing
           >not available: only a repository from a forge or a local directory has the texts</span
         >
       {/if}
-      <button
-        class="ml-auto shrink-0 border border-[var(--line)] px-2 hover:border-[var(--muted)]"
-        onclick={() => (hidden = !hidden)}
-        aria-expanded={!hidden}>{hidden ? 'show' : 'hide'}</button
+      <button class="btn ml-auto shrink-0 self-center !h-[22px]" onclick={() => (hidden = !hidden)} aria-expanded={!hidden}
+        >{hidden ? 'show' : 'hide'}</button
       >
     </header>
     {#if tall}

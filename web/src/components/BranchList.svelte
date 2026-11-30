@@ -29,12 +29,12 @@
   const marked = (b: Branch) => (current !== null ? b.name === current : b.sha === head);
 </script>
 
-<div class="border-b border-[var(--line)] bg-[var(--panel)] tabular-nums" data-branches>
-  <div class="flex items-baseline gap-3 px-3 pt-1">
+<div class="menu overflow-hidden tabular-nums" data-branches>
+  <div class="flex items-center gap-3 border-b border-[var(--line)] p-2">
     <input
       bind:this={field}
       bind:value={query}
-      class="min-w-0 flex-1 border border-[var(--line)] bg-transparent px-1 py-0.5 focus:border-[var(--muted)] focus:outline-none"
+      class="field min-w-0 flex-1"
       type="text"
       spellcheck="false"
       autocomplete="off"
@@ -47,31 +47,31 @@
       }}
     />
     {#if branches && query.trim() !== ''}
-      <span class="shrink-0 text-[var(--muted)]" data-branch-count>{found.length} of {branches.length}</span>
+      <span class="note shrink-0" data-branch-count>{found.length} of {branches.length}</span>
     {/if}
   </div>
-  <div class="max-h-48 overflow-y-auto px-3 py-1" role="listbox" aria-label="branches">
+  <div class="max-h-[50vh] overflow-y-auto p-1" role="listbox" aria-label="branches">
     {#if status}
-      <div class="text-[var(--muted)]">{status}</div>
+      <div class="note px-2 py-1">{status}</div>
     {/if}
     {#if branches}
       {#if found.length === 0}
-        <div class="text-[var(--muted)]">{branches.length === 0 ? 'no branches' : `no match among the ${branches.length} branches`}</div>
+        <div class="note px-2 py-1">{branches.length === 0 ? 'no branches' : `no match among the ${branches.length} branches`}</div>
       {:else}
         <ul>
           {#each found as b (b.name)}
             <li>
               <button
-                class="flex w-full items-baseline gap-3 px-1 text-left hover:bg-[var(--line)] {marked(b) ? 'bg-[var(--line)] font-semibold' : ''}"
+                class="row {marked(b) ? 'is-current' : ''}"
                 role="option"
                 aria-selected={marked(b)}
                 data-branch={b.name}
                 title={b.sha}
                 onclick={() => onpick(b.name)}
               >
-                <span class="w-3 shrink-0" aria-hidden="true">{marked(b) ? '●' : ''}</span>
-                <span class="min-w-0 flex-1 truncate">{b.name}</span>
-                <code class="shrink-0 text-[var(--muted)]">{b.sha.slice(0, 7)}</code>
+                <span class="w-3 shrink-0 text-[var(--accent)]" aria-hidden="true">{marked(b) ? '●' : ''}</span>
+                <span class="mono min-w-0 flex-1 truncate">{b.name}</span>
+                <code class="shrink-0 font-normal text-[var(--muted)]">{b.sha.slice(0, 7)}</code>
               </button>
             </li>
           {/each}

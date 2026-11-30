@@ -16,62 +16,55 @@
     const c = st.commits?.find((x) => x.sha === st.current);
     return c ? commitView(links, repo, c, st.pulls ?? []) : null;
   });
-  const link = 'underline decoration-[var(--line)] hover:decoration-[var(--muted)]';
+  const link = 'link';
 </script>
 
-<div class="border-b border-[var(--line)] bg-[var(--panel)] px-3 py-1">
-  <button
-    type="button"
-    class="px-2 py-0.5 border border-[var(--line)] hover:border-[var(--muted)]"
-    aria-expanded={st.open}
-    onclick={() => ctx.toggle()}
-  >
-    message {st.open ? '▾' : '▸'}
-  </button>
+<div class="border-b border-[var(--line)] bg-[var(--panel)] px-3 py-1.5">
+  <button type="button" class="btn caret {st.open ? 'is-open' : ''}" aria-expanded={st.open} onclick={() => ctx.toggle()}>message</button>
   {#if st.open}
-    <div class="mt-1 max-h-[40vh] overflow-auto">
+    <div class="mt-2 max-h-[40vh] max-w-[80ch] overflow-auto pb-1">
       {#if st.status}
-        <div class={st.failed ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}>{st.status}</div>
+        <div class={st.failed ? 'text-[var(--danger)]' : 'note'}>{st.status}</div>
       {/if}
       {#if st.commits && st.commits.length > 1}
-        <ul>
+        <ul class="mb-2">
           {#each st.commits as c (c.sha)}
             <li>
-              <button type="button" class="w-full text-left hover:bg-[var(--line)] {c.sha === st.current ? 'font-semibold' : ''}" onclick={() => ctx.openCommit(c.sha)}>
-                <span class="tabular-nums text-[var(--muted)]">{c.sha.slice(0, 7)}</span>
-                {c.title}
+              <button type="button" class="row {c.sha === st.current ? 'is-current' : ''}" onclick={() => ctx.openCommit(c.sha)}>
+                <code class="shrink-0 font-normal text-[var(--muted)] tabular-nums">{c.sha.slice(0, 7)}</code>
+                <span class="min-w-0 truncate">{c.title}</span>
               </button>
             </li>
           {/each}
         </ul>
         {#if st.total > st.commits.length}
-          <div class="text-[var(--muted)]">{st.commits.length} of {st.total} commits listed</div>
+          <div class="note">{st.commits.length} of {st.total} commits listed</div>
         {/if}
       {/if}
       {#if view}
-        <div class="mt-1">
-          <a class="tabular-nums {link}" href={view.url} target="_blank" rel="noopener noreferrer">{view.short}</a>
-          <span class="font-semibold">{view.title}</span>
+        <div class="mt-1 flex items-baseline gap-2">
+          <a class="mono tabular-nums {link}" href={view.url} target="_blank" rel="noopener noreferrer">{view.short}</a>
+          <span class="text-[14px] font-semibold">{view.title}</span>
         </div>
         {#if view.body}
-          <pre class="whitespace-pre-wrap font-[inherit]">{view.body}</pre>
+          <pre class="mt-1 font-[inherit] text-[13px] whitespace-pre-wrap">{view.body}</pre>
         {/if}
         {#if st.pullStatus}
-          <div class={st.pullFailed ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}>{st.pullStatus}</div>
+          <div class={st.pullFailed ? 'text-[var(--danger)]' : 'note'}>{st.pullStatus}</div>
         {/if}
         {#if view.pulls.length > 0}
-          <div class="mt-1 text-[var(--muted)]">pull requests</div>
+          <div class="cap mt-2">pull requests</div>
           <ul>
             {#each view.pulls as p (p.number)}
               <li>
                 <a class={link} href={p.url} target="_blank" rel="noopener noreferrer">{p.label} {p.title}</a>
-                <span class="text-[var(--muted)]">{p.state}</span>
+                <span class="note">{p.state}</span>
               </li>
             {/each}
           </ul>
         {/if}
         {#if view.refs.length > 0}
-          <div class="mt-1 text-[var(--muted)]">references</div>
+          <div class="cap mt-2">references</div>
           <ul>
             {#each view.refs as r (r.url)}
               <li><a class={link} href={r.url} target="_blank" rel="noopener noreferrer">{r.label}</a></li>

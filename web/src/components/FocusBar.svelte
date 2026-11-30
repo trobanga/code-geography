@@ -20,7 +20,6 @@
     onclear: () => void;
   } = $props();
 
-  const btn = 'px-2 py-0.5 border border-[var(--line)] hover:border-[var(--muted)]';
   const what = $derived(
     [...(focus.changes ? ['changes'] : []), ...focus.nodes.map((id) => tree.label.get(id) ?? id)].join(', '),
   );
@@ -28,16 +27,17 @@
   const boxes = $derived(Object.keys(rest ?? {}).length);
 </script>
 
-<div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--line)] bg-[var(--panel)] px-3 py-1 tabular-nums">
-  <span class="text-[var(--muted)]">focus</span>
-  <span class="truncate" title={focus.nodes.join(', ')}>{what}</span>
-  <span class="text-[var(--muted)]"
+<div class="bar tabular-nums">
+  <span class="cap">focus</span>
+  <span class="mono min-w-0 truncate font-medium" title={focus.nodes.join(', ')}>{what}</span>
+  <span class="note"
     >{folded} folded in {boxes} {boxes === 1 ? 'box' : 'boxes'}{unfolded > 0
       ? `, ${unfolded} unfolded`
       : ''}</span
   >
-  <label class="flex items-center gap-1 border-l border-[var(--line)] pl-3">
+  <span class="sep"></span>
+  <label class="check" title="Also show the boxes that the focus has a line to">
     <input type="checkbox" checked={focus.neighbors} onchange={(e) => onneighbors(e.currentTarget.checked)} />neighbors
   </label>
-  <button class={btn} onclick={onclear}>show all</button>
+  <button class="btn" onclick={onclear}>show all</button>
 </div>

@@ -13,6 +13,8 @@
   import SourcePanel from './components/SourcePanel.svelte';
   import Survey from './components/Survey.svelte';
   import Toolbar from './components/Toolbar.svelte';
+  import DepthControls from './components/DepthControls.svelte';
+  import Legend from './components/Legend.svelte';
   import type { Offset } from './lib/drag';
   import { DEFAULT_EDGE_OPTIONS, edgePipeline, painted, type Drawn, type EdgeOptions } from './lib/edgeOptions';
   import { toElkGraph } from './lib/elkGraph';
@@ -703,97 +705,79 @@
 
 {#if dragDepth > 0}
   <div
-    class="pointer-events-none fixed inset-3 z-50 flex items-center justify-center border-2 border-dashed border-[var(--accent)] bg-[var(--bg)]/80 text-lg"
+    class="pointer-events-none fixed inset-3 z-50 flex items-center justify-center rounded-xl border-2 border-dashed border-[var(--fg)] bg-[var(--bg)]/85 text-lg font-semibold"
     data-drop-hint
   >
-    drop a project directory to index it in this browser
+    Drop a project directory to index it in this browser
   </div>
 {/if}
 
 <div class="flex h-full flex-col">
   <Toolbar
     search={boxes ? { index: boxes, onpick: reveal } : null}
-    level={activeLevel}
-    ask={askLevel}
-    partial={partialLevel}
-    depth={{
-      canDeeper,
-      canShallower: expanded.size > 0,
-      ask: askBoxes,
-      ondeeper: stepDeeper,
-      onshallower: stepShallower,
-    }}
     {tests}
-    {busy}
-    moved={offsets.size > 0}
+    open={!(missing && !tree)}
     src={fs.at ? fs.mode : src}
     hasCommit={fs.at ? true : hasCommit}
     onsrc={(s) => {
       if (fs.at) forge.switchTo(s);
       else if (s !== src) fetchSource(s);
     }}
-    onlevel={setLevel}
-    ontests={(v) => (tests = v)}
-    onfit={() => diagram?.fit()}
-    onreset={() => (offsets = new Map())}
     onfile={(f) => f.text().then((t) => loadOpened(t, null))}
     ondir={openDirectory}
     onrepo={openForgeInput}
     {auth}
   />
   {#if project && !phase}
-    <div class="flex items-center gap-3 border-b border-[var(--line)] px-3 py-1 text-[var(--muted)]" title={project.tooltip} data-project>
+    <div class="bar !flex-nowrap" title={project.tooltip} data-project>
       {#if fs.at}
         <button
-          class="flex shrink-0 items-center gap-2 border border-[var(--line)] px-2 py-0.5 text-[var(--fg)] hover:border-[var(--muted)] {fs.branchOpen ? 'bg-[var(--line)]' : ''}"
+          class="btn caret shrink-0 {fs.branchOpen ? 'is-open' : ''}"
           onclick={forge.toggleBranches}
           title="switch to another branch"
           aria-haspopup="listbox"
           aria-expanded={fs.branchOpen}
           data-branch-toggle
         >
-          <span class="text-[var(--muted)]">branch</span>
-          {#if fs.branch}<span>{fs.branch}</span>{/if}
-          <span class="text-[var(--muted)]" aria-hidden="true">▾</span>
+          <span class="font-normal text-[var(--muted)]">branch</span>
+          {#if fs.branch}<span class="mono">{fs.branch}</span>{/if}
         </button>
         <!-- The commit shown, or the two commits of the overlay: the control of the commit list. -->
         <button
-          class="flex shrink-0 items-center gap-2 border border-[var(--line)] px-2 py-0.5 text-[var(--fg)] tabular-nums hover:border-[var(--muted)] {fs.listOpen ? 'bg-[var(--line)]' : ''}"
+          class="btn caret shrink-0 tabular-nums {fs.listOpen ? 'is-open' : ''}"
           onclick={forge.toggleList}
           title="pick another commit"
           aria-haspopup="listbox"
           aria-expanded={fs.listOpen}
           data-list-toggle
         >
-          <span class="text-[var(--muted)]">commit</span>
-          <span>{diff ? `${diff.base} → ${diff.head}` : shaOf(fs.at).slice(0, 7)}</span>
-          <span class="text-[var(--muted)]" aria-hidden="true">▾</span>
+          <span class="font-normal text-[var(--muted)]">commit</span>
+          <span class="mono">{diff ? `${diff.base} → ${diff.head}` : shaOf(fs.at).slice(0, 7)}</span>
         </button>
       {:else if ls.loading}
         <!-- The plain diagram of a local directory is shown; its git is still read. -->
-        <span class="shrink-0 text-[var(--muted)]" title="the commit list and the marks of uncommitted changes follow when git is read">reading .git…</span>
+        <span class="note shrink-0" title="the commit list and the marks of uncommitted changes follow when git is read">reading .git…</span>
       {:else if ls.active}
         <!-- A local repository: the same control for its commit list, with the uncommitted changes as one entry. -->
         <button
-          class="flex shrink-0 items-center gap-2 border border-[var(--line)] px-2 py-0.5 text-[var(--fg)] tabular-nums hover:border-[var(--muted)] {ls.listOpen ? 'bg-[var(--line)]' : ''}"
+          class="btn caret shrink-0 tabular-nums {ls.listOpen ? 'is-open' : ''}"
           onclick={local.toggleList}
           title="pick a commit of this repository"
           aria-haspopup="listbox"
           aria-expanded={ls.listOpen}
           data-list-toggle
         >
-          <span class="text-[var(--muted)]">commit</span>
-          <span>{diff ? `${diff.base} → ${diff.head}` : ''}</span>
-          <span class="text-[var(--muted)]" aria-hidden="true">▾</span>
+          <span class="font-normal text-[var(--muted)]">commit</span>
+          <span class="mono">{diff ? `${diff.base} → ${diff.head}` : ''}</span>
         </button>
       {/if}
-      <span class="min-w-0">{project.text}</span>
+      <span class="note min-w-0 truncate">{project.text}</span>
     </div>
   {/if}
   {#if fs.at && fs.branchOpen}
     <!-- A menu over the diagram, like the commit list. -->
     <div class="relative z-30">
-      <div class="absolute inset-x-0 top-0 shadow-lg">
+      <div class="absolute top-1 left-3 w-[min(58rem,calc(100%-1.5rem))]">
         <BranchList
           branches={fs.branches}
           status={fs.branchStatus}
@@ -808,7 +792,7 @@
     {@const rows = fs.commits ? commitRows(fs.commits.list, fs.overlay?.range ?? null) : null}
     <!-- A menu over the diagram: it takes no height, so that the diagram does not move when it opens. -->
     <div class="relative z-30">
-      <div class="absolute inset-x-0 top-0 shadow-lg">
+      <div class="absolute top-1 left-3 w-[min(58rem,calc(100%-1.5rem))]">
         <CommitList
           {rows}
           hidden={fs.commits && rows ? fs.commits.list.length - rows.length : 0}
@@ -824,7 +808,7 @@
   {#if ls.active && !fs.at && ls.listOpen}
     {@const rows = ls.commits ? commitRows(ls.commits.list, ls.shown === 'worktree' ? null : ls.shown) : null}
     <div class="relative z-30">
-      <div class="absolute inset-x-0 top-0 shadow-lg">
+      <div class="absolute top-1 left-3 w-[min(58rem,calc(100%-1.5rem))]">
         <CommitList
           {rows}
           hidden={ls.commits && rows ? ls.commits.list.length - rows.length : 0}
@@ -866,10 +850,19 @@
       <CommitContext source={forgeOf(fs.repo)} repo={fs.repo} range={fs.overlay.range} cache={contexts} />
     {/key}
   {/if}
-  <EdgeBar {opts} onchange={(patch) => Object.assign(opts, patch)} drawn={paintedCount} total={drawn?.total ?? 0} dropped={drawn?.dropped ?? 0}
-    hideImplied={drawn?.hideImplied ?? false}
-    implied={drawn?.implied.length ?? 0}
-  />
+  {#if tree}
+    <EdgeBar {opts} onchange={(patch) => Object.assign(opts, patch)} drawn={paintedCount} total={drawn?.total ?? 0} dropped={drawn?.dropped ?? 0}
+      hideImplied={drawn?.hideImplied ?? false}
+      implied={drawn?.implied.length ?? 0}
+      {busy}
+    >
+      {#snippet lead()}
+        <label class="check" title="Also show the code of tests">
+          <input type="checkbox" checked={tests} onchange={(e) => (tests = e.currentTarget.checked)} />test code
+        </label>
+      {/snippet}
+    </EdgeBar>
+  {/if}
   {#if tree && focusActive(focus)}
     <FocusBar
       {tree}
@@ -881,7 +874,10 @@
     />
   {/if}
   {#if error}
-    <div class="border-b border-[var(--line)] px-3 py-1 text-[var(--accent)]">{error}</div>
+    <div class="flex items-baseline gap-3 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--danger)_9%,var(--panel))] px-3 py-1.5 text-[var(--danger)]" role="alert" data-error>
+      <span class="min-w-0 flex-1 font-medium">{error}</span>
+      <button class="shrink-0 underline underline-offset-2" onclick={() => (error = null)}>dismiss</button>
+    </div>
   {/if}
   <div class="relative flex min-h-0 flex-1">
     {#if phase || (tree && !laid && busy) || stepping}
@@ -896,6 +892,7 @@
     {/if}
     {#if tree && view && laid}
       <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div class="map relative flex min-h-0 flex-1 flex-col">
         <Diagram
           bind:this={diagram}
           bind:hoverNode
@@ -918,6 +915,30 @@
           ontoggle={toggle}
           onoffset={(id, o) => (offsets = new Map(offsets).set(id, o))}
         />
+          <div class="on-map top-3 left-3">
+            <DepthControls
+              level={activeLevel}
+              ask={askLevel}
+              partial={partialLevel}
+              depth={{
+                canDeeper,
+                canShallower: expanded.size > 0,
+                ask: askBoxes,
+                ondeeper: stepDeeper,
+                onshallower: stepShallower,
+              }}
+              onlevel={setLevel}
+            />
+          </div>
+          <Legend commit={diff !== null} />
+          <!-- The controls of the map, in the corner opposite its legend. -->
+          <div class="on-map right-3 bottom-3">
+            {#if offsets.size > 0}
+              <button class="btn" title="Puts each moved box back where the layout put it" onclick={() => (offsets = new Map())}>reset positions</button>
+            {/if}
+            <button class="btn" title="Fits the whole diagram into the window" onclick={() => diagram?.fit()}>fit</button>
+          </div>
+        </div>
         <SourcePanel {tree} selection={selected} {tests} kinds={opts.kinds} {between} read={readSource} />
       </div>
       <DetailPanel
@@ -942,20 +963,33 @@
         }}
       />
     {:else if missing}
-      <div class="flex flex-1 items-center justify-center">
-        <div class="flex max-w-md flex-col gap-3" data-start>
-          <p>No <code>graph.json</code> here. Open a project directory, or drop one anywhere on this page, to index it in this browser (Java, Rust, Clojure, Elixir and TypeScript). Or give a repository of GitHub or of a Forgejo host (a private one with a token). Or open a graph file made by <code>cg index</code>.</p>
-          <p class="text-[var(--muted)]">A local directory is not stored: a reload returns to this screen. A repository stays in the link; its token does not.</p>
-          <div class="flex flex-wrap gap-2">
+      <div class="flex flex-1 items-center justify-center gap-16 overflow-auto p-8">
+        <div class="flex max-w-[30rem] flex-col gap-4" data-start>
+          <h1 class="text-[40px] leading-none font-extrabold tracking-[-0.03em]">code-geography</h1>
+          <p class="text-[17px] leading-snug">
+            A map of a code base: modules, packages, types and functions as boxes, the dependencies between them as lines.
+          </p>
+          <p>
+            Open a project directory, or drop one anywhere on this page, to index it in this browser (Java, Rust, Clojure, Elixir and
+            TypeScript). Or give a repository of GitHub or of a Forgejo host (a private one with a token). Or open a graph file made by
+            <code>cg index</code>.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 py-1">
             <OpenButtons
-              btn="px-2 py-0.5 border border-[var(--line)] hover:border-[var(--muted)]"
+              btn="btn"
+              start
               onfile={(f) => f.text().then((t) => loadOpened(t, null))}
               ondir={openDirectory}
               onrepo={openForgeInput}
               {auth}
             />
           </div>
+          <p class="note">
+            No <code>graph.json</code> here. A local directory is not stored: a reload returns to this screen. A repository stays in the
+            link; its token does not.
+          </p>
         </div>
+        <div class="hidden opacity-80 lg:block"><Survey label={null} /></div>
       </div>
     {:else}
       <div class="flex-1"></div>

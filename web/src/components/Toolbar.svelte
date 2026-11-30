@@ -5,24 +5,13 @@
   import type { BoxEntry } from '../lib/boxSearch';
   import type { Collect } from '../lib/walk';
   import type { TokenField } from '../lib/tokenStore';
-  import { KIND_LETTER, kindColor } from '../lib/kinds';
-  import { LEVELS, NODE_KINDS, type Level } from '../lib/types';
 
   let {
     src,
     hasCommit,
     onsrc,
-    level,
-    ask,
-    partial,
-    depth,
     tests,
-    busy,
-    moved,
-    onlevel,
-    ontests,
-    onfit,
-    onreset,
+    open = true,
     onfile,
     ondir,
     onrepo,
@@ -33,26 +22,9 @@
     src: Source | null;
     hasCommit: boolean;
     onsrc: (s: Source) => void;
-    level: Level | null;
-    /** A level button waits for a second click: the number of boxes it gives. */
-    ask: { level: Level; boxes: number } | null;
-    /** Between two levels: the deeper one whose containers are all open; extra containers are open too. */
-    partial: { level: Level; extra: number } | null;
-    depth: {
-      canDeeper: boolean;
-      canShallower: boolean;
-      /** "+" waits for a second click: the number of boxes it gives. */
-      ask: number | null;
-      ondeeper: () => void;
-      onshallower: () => void;
-    };
     tests: boolean;
-    busy: boolean;
-    moved: boolean;
-    onlevel: (l: Level) => void;
-    ontests: (t: boolean) => void;
-    onfit: () => void;
-    onreset: () => void;
+    /** False on the start screen, which holds these controls itself. */
+    open?: boolean;
     onfile: (f: File) => void;
     ondir: (collect: Collect) => void;
     onrepo: (input: string) => void;
@@ -60,67 +32,39 @@
     /** The box search; null while there is no graph. */
     search: { index: BoxEntry[]; onpick: (id: string) => void } | null;
   } = $props();
-
-  const btn = 'px-2 py-0.5 border border-[var(--line)] hover:border-[var(--muted)]';
 </script>
 
-<div class="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap border-b border-[var(--line)] bg-[var(--panel)] px-3 py-1.5">
-  <div class="flex">
+<!-- The first bar: what is shown (the sources), and the way to a box by its name. -->
+<header class="bar">
+  <div class="flex items-center gap-2 pr-1">
+    <!-- The mark of the favicon: an open container with a child, a closed one, the edge between them. -->
+    <svg viewBox="0 0 32 32" class="h-5 w-5" aria-hidden="true">
+      <rect x="3" y="4" width="16" height="15" rx="2" fill="color-mix(in srgb, var(--k-module) 12%, transparent)" stroke="var(--k-module)" stroke-width="2" />
+      <rect x="7" y="9" width="8" height="6" rx="1" fill="var(--k-type)" />
+      <rect x="19" y="21" width="10" height="8" rx="2" fill="color-mix(in srgb, var(--k-module) 12%, transparent)" stroke="var(--k-module)" stroke-width="2" />
+      <path d="M11 15v10h5" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+      <path d="M15 21.5l4.5 3.5-4.5 3.5z" fill="var(--accent)" />
+    </svg>
+    <span class="text-[14px] font-bold tracking-tight">code-geography</span>
+  </div>
+  <div class="seg" role="group" aria-label="what the diagram shows">
     {#each ['graph', 'commit'] as const as s (s)}
       <button
-        class="{btn} -ml-px first:ml-0 disabled:opacity-40 {src === s ? 'bg-[var(--fg)] text-[var(--bg)]' : ''}"
+        class={src === s ? 'is-on' : ''}
+        aria-pressed={src === s}
         disabled={s === 'commit' && !hasCommit}
+        title={s === 'graph' ? 'The code base as it is' : hasCommit ? 'The code base with the changes of a commit marked' : 'No commit to show for this source'}
         onclick={() => onsrc(s)}>{s}</button
       >
     {/each}
   </div>
-  <div class="flex">
-    {#each LEVELS as l (l)}
-      <button
-        class="{btn} -ml-px first:ml-0 {level === l
-          ? 'bg-[var(--fg)] text-[var(--bg)]'
-          : partial?.level === l
-            ? 'bg-[var(--line)]'
-            : ''} {ask?.level === l ? 'border-[var(--accent)] text-[var(--accent)]' : ''}"
-        title={ask?.level === l
-          ? `click again to show ${ask.boxes} boxes, Escape to cancel`
-          : partial?.level === l
-            ? `${l} and ${partial.extra} more open containers`
-            : undefined}
-        onclick={() => onlevel(l)}>{ask?.level === l ? `${l} ${ask.boxes.toLocaleString('en')} boxes?` : l}</button
-      >
-    {/each}
-  </div>
-  <div class="flex items-center">
-    <button
-      class="{btn} disabled:opacity-40"
-      title="one layer less (-)"
-      disabled={!depth.canShallower}
-      onclick={depth.onshallower}>−</button
-    >
-    <button
-      class="{btn} -ml-px disabled:opacity-40 {depth.ask !== null ? 'border-[var(--accent)] text-[var(--accent)]' : ''}"
-      title={depth.ask !== null ? `click again to show ${depth.ask} boxes, Escape to cancel` : 'one layer more (+)'}
-      disabled={!depth.canDeeper}
-      onclick={depth.ondeeper}>{depth.ask !== null ? `+ ${depth.ask.toLocaleString('en')} boxes?` : '+'}</button
-    >
-  </div>
-  <label class="flex items-center gap-1">
-    <input type="checkbox" checked={tests} onchange={(e) => ontests(e.currentTarget.checked)} />
-    test code
-  </label>
-  {#if search}
-    <BoxSearch index={search.index} {tests} onpick={search.onpick} />
+  {#if open}
+    <span class="sep"></span>
+    <OpenButtons btn="btn" {onfile} {ondir} {onrepo} {auth} />
   {/if}
-  <button class={btn} onclick={onfit}>fit</button>
-  <button class="{btn} disabled:opacity-40" disabled={!moved} onclick={onreset}>reset positions</button>
-  <OpenButtons {btn} {onfile} {ondir} {onrepo} {auth} />
-  <span class="text-[var(--muted)]">{busy ? 'layout…' : ''}</span>
-  <div class="ml-auto flex items-center gap-3 text-[var(--muted)]">
-    {#each NODE_KINDS as k (k)}
-      <span class="flex items-center gap-1">
-        <span class="font-bold" style="color: {kindColor(k)}">{KIND_LETTER[k]}</span>{k}
-      </span>
-    {/each}
-  </div>
-</div>
+  {#if search}
+    <div class="ml-auto">
+      <BoxSearch index={search.index} {tests} onpick={search.onpick} />
+    </div>
+  {/if}
+</header>

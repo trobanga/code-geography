@@ -41,11 +41,11 @@
 </script>
 
 {#snippet header(file: string, own: boolean)}
-  <div class="px-3 py-0.5 text-[11px] break-all text-[var(--muted)]" data-source-block={own ? 'own' : 'outside'}>
+  <div class="mono border-b border-[var(--line)] px-3 py-1 text-[11.5px] break-all text-[var(--muted)]" data-source-block={own ? 'own' : 'outside'}>
     {#if own && node.span}
       {file}:{node.span.start_line}-{node.span.end_line}
     {:else}
-      {file} <span class="italic">references outside the declaration</span>
+      {file} <span class="font-sans italic">references outside the declaration</span>
     {/if}
   </div>
 {/snippet}
@@ -53,13 +53,13 @@
 <div data-source-code bind:this={root}>
   {#if hasLines(node) && got.status !== 'lines'}{@render header(node.file, true)}{/if}
   {#if got.status === 'reading'}
-    <div class="px-3 py-1 text-[var(--muted)]">reading</div>
+    <div class="note px-3 py-1">reading</div>
   {:else if got.status === 'error'}
-    <div class="px-3 py-1 text-[var(--accent)]">cannot show the source: {got.message}</div>
+    <div class="px-3 py-1 text-[var(--danger)]">cannot show the source: {got.message}</div>
   {:else}
     {#each got.blocks as block, b (b)}
       {@render header(block.file, block.own)}
-      <table class="min-w-full border-collapse leading-[1.5]">
+      <table class="mono min-w-full border-collapse leading-[1.55]">
         <tbody>
           {#each block.lines as l, i (i)}
             {@const ref = l.refs?.[0]}
