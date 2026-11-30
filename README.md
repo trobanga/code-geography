@@ -72,14 +72,20 @@ cargo install --locked --git https://github.com/trobanga/code-geography --tag v0
 git clone https://github.com/trobanga/code-geography
 cd code-geography
 cargo build --release -p cg           # target/release/cg
+cargo fetch --locked && scripts/build-wasm.sh   # web/src/lib/wasm
 cd web && pnpm install && pnpm dev    # viewer at http://localhost:5173/
 ```
 
 The viewer needs Node.js 20.19 or later and pnpm. CI uses Node.js 24 and pnpm 11. The
-compiled WebAssembly is committed in `web/src/lib/wasm`, so `pnpm dev` needs no Rust.
-To rebuild it after a change in `crates/`, run `scripts/build-wasm.sh`. That script
-needs `clang`, `jq`, the target `wasm32-unknown-unknown`, and the `wasm-bindgen` CLI
-at the version in `crates/wasm/Cargo.toml`.
+viewer also needs its compiled WebAssembly in `web/src/lib/wasm`. That directory is not
+in git: `scripts/build-wasm.sh` builds it from `crates/`. Run the script again after
+each change in `crates/`. The script works offline, so run `cargo fetch --locked`
+once before. It needs `clang`, `jq`, the target `wasm32-unknown-unknown`
+(`rustup target add wasm32-unknown-unknown`), and the `wasm-bindgen` CLI at the
+version in `crates/wasm/Cargo.toml`
+(`cargo install wasm-bindgen-cli --version <version>`).
+To use the viewer without Rust, take the WebAssembly or the built viewer from a
+GitHub release.
 
 ## Use
 

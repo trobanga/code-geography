@@ -82,7 +82,7 @@ is public.
 
 ### 3. Run the quality gates
 
-These are the CI jobs, plus one check that CI does not do. Skip nothing. Report each
+These are the CI jobs. Skip nothing. Report each
 failure and stop — do not tag a red tree.
 
 ```bash
@@ -90,16 +90,13 @@ cargo fmt --all --check
 RUSTFLAGS="-D warnings" cargo clippy --workspace --all-targets
 cargo test --workspace
 cargo build -p cg-core --target wasm32-unknown-unknown
+cargo fetch --locked
 scripts/build-wasm.sh
-git status --short web/src/lib/wasm
 cd web && pnpm install --frozen-lockfile && pnpm check && pnpm test && pnpm build
 ```
 
-The `web` job of CI tests the committed WASM, but the release ships a WASM built from
-the sources. If `git status` shows a change in `web/src/lib/wasm` after
-`scripts/build-wasm.sh`, the committed WASM is stale: stop and tell the user. The fix
-is a commit of the rebuilt WASM (with a run of the `web` gates on it) before the
-release, not a part of the bump commit.
+The WASM in `web/src/lib/wasm` is not in git (ADR 0042). `scripts/build-wasm.sh`
+builds it from the sources, and the `web` gates test the viewer on it.
 
 `scripts/build-wasm.sh` needs `clang`, `jq` and the `wasm-bindgen` CLI at the version
 of the `wasm-bindgen` crate in `crates/wasm/Cargo.toml`. If the CLI version differs,

@@ -75,7 +75,7 @@ crates/wasm        wasm-bindgen binding of core and the indexers: class Explorer
                    class GitRepo (log, resolve, commitOverlay; LocalRepo keeps the indexed trees of
                    the last overlay), class Worktree (the index of a working tree, kept as the head of
                    its overlay) and worktreeOverlay(repo, worktree) (ADR 0039, 0040)
-scripts/build-wasm.sh   builds crates/wasm into web/src/lib/wasm (generated, committed) with the
+scripts/build-wasm.sh   builds crates/wasm into web/src/lib/wasm (generated, not in git, ADR 0042) with the
                         Cargo profile `wasm` (LTO, opt-level 2, ADR 0039);
                         sets the C include path for the tree-sitter grammars (needs cargo, jq)
 web/               viewer: Svelte 5, Tailwind 4, ELK layout in a web worker, plain SVG
@@ -112,7 +112,7 @@ web/src/lib/tokenStore.ts  tokens by origin (session/local storage) and authoriz
                    place that adds a token, refuses any other origin (ADR 0022)
 web/src/app.css   colours, fonts and the shapes of the controls (`bar`, `btn`, `seg`, `field`, `check`, `chip`, `menu`, `row`,
                    `kind`, `on-map`): a component uses these classes and writes no outline of its own (ADR 0041)
-docs/adr/          architecture decision records (0016: how Rust maps onto the graph, 0023: Clojure, 0034: TypeScript, 0035: Elixir, 0037: Elixir calls, 0039: local git, 0040: local commits, 0041: where the controls of the viewer lie)
+docs/adr/          architecture decision records (0016: how Rust maps onto the graph, 0023: Clojure, 0034: TypeScript, 0035: Elixir, 0037: Elixir calls, 0039: local git, 0040: local commits, 0041: where the controls of the viewer lie, 0042: the WASM is built, not committed)
 ```
 
 ## Commands
@@ -123,7 +123,7 @@ cargo clippy --workspace --all-targets      # must be free of warnings
 cargo fmt --all --check
 cargo build -p cg-core --target wasm32-unknown-unknown   # core must stay free of I/O
 cargo build -p cg-git --target wasm32-unknown-unknown    # so must the git reader
-scripts/build-wasm.sh                        # after each change in crates/core, the index crates, git or wasm
+scripts/build-wasm.sh                        # before the first pnpm command, and after each change in crates/core, the index crates, git or wasm
 cargo run --release -p cg -- index <repo> -o web/public/graph.json
 
 cd web

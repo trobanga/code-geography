@@ -1,2 +1,4 @@
 target/
 graph.json
+# Built by scripts/build-wasm.sh (ADR 0042).
+web/src/lib/wasm/

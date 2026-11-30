@@ -50,6 +50,23 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
+      # The WASM of the viewer is not in git (ADR 0042): build it from the sources.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # The CLI must have the version of the wasm-bindgen crate.
+      - name: Read the wasm-bindgen version
+        id: bindgen
+        working-directory: .
+        run: echo "version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' crates/wasm/Cargo.toml)" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.bindgen.outputs.version }}
+      - run: cargo fetch --locked
+        working-directory: .
+      - run: scripts/build-wasm.sh
+        working-directory: .
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
@@ -97,7 +114,7 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: web
-      # The web job tested the committed WASM; this tests the WASM that the release ships.
+      # This tests the WASM that the release ships, built in this job.
       - run: pnpm test
         working-directory: web
       - run: pnpm build
